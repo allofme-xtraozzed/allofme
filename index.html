@@ -49,6 +49,11 @@
         .whatsapp-button { background:var(--green); color:#071b0e; }
         .whatsapp-button:hover { background:#55ed83; transform:translateY(-3px); box-shadow:5px 5px 0 var(--acid); }
         .joined-button { background:var(--acid); color:var(--ink); }
+        .code-form { max-width:480px; margin:22px auto 0; }
+        .code-label { display:block; color:rgba(255,255,255,.75); font-size:.9rem; margin-bottom:10px; }
+        .code-row { display:flex; gap:10px; flex-wrap:wrap; }
+        .code-input { flex:1 1 180px; min-height:52px; padding:0 14px; border:2px solid rgba(255,255,255,.35); background:#0b0c0e; color:#fff; font:700 1rem 'Space Grotesk',sans-serif; letter-spacing:.06em; text-transform:uppercase; }
+        .code-input:focus { outline:none; border-color:var(--acid); }
         .joined-button:hover { background:#ddc28f; transform:translateY(-3px); box-shadow:5px 5px 0 #fff; }
         .joined-button:focus-visible,.whatsapp-button:focus-visible,a:focus-visible,button:focus-visible { outline:3px solid #596bff; outline-offset:4px; }
         .giveaway-note { color:var(--muted); font-size:.86rem; margin-top:12px; }
@@ -117,7 +122,7 @@
         <div class="container">
             <h2 class="section-title">A Gift For The Fans</h2>
             <div class="giveaway-card reveal">
-                <p id="giveaway-main-message">Join the Xtra Ozzed WhatsApp group for a free airtime PIN. After joining, choose your mobile network below.</p>
+                <p id="giveaway-main-message">Join the Xtra Ozzed WhatsApp group. The unlock code is pinned in the group: enter it below, then choose your network.</p>
                 <div id="network-icons-container" class="network-icons locked">
                     <img src="mtn.png" alt="MTN" id="mtn_icon">
                     <img src="airtel.png" alt="Airtel" id="airtel_icon">
@@ -129,8 +134,8 @@
                 </div>
                 <p id="pin-message" style="margin-top: 20px; min-height: 20px;"></p>
                 <a class="whatsapp-button" href="https://chat.whatsapp.com/JJPwrR4K93QElhXM4gihxj?s=cl&amp;p=a&amp;iam=2" target="_blank" rel="noopener noreferrer"><i class="fab fa-whatsapp" aria-hidden="true"></i> Join the WhatsApp group</a>
-                <p><button class="joined-button" id="joined-button" type="button">I’ve joined — unlock airtime</button></p>
-                <p class="giveaway-note">After joining, tap a network above to claim one free airtime PIN. The same browser profile is limited to one claim every 30 days.</p>
+                <form id="code-form" class="code-form" autocomplete="off"><label for="group-code" class="code-label">Enter the code from the WhatsApp group</label><div class="code-row"><input id="group-code" class="code-input" type="text" autocapitalize="characters" spellcheck="false" placeholder="Group code" maxlength="40"><button class="joined-button" id="joined-button" type="submit">Unlock airtime</button></div></form>
+                <p class="giveaway-note">The code is pinned in the WhatsApp group. After unlocking, tap a network above to claim one free airtime PIN. One claim per browser every 30 days.</p>
             </div>
         </div>
     </section>
@@ -141,17 +146,16 @@
     <script type="module">
         // Import the functions for Firebase v9+ (Modular SDK)
         import { initializeApp } from "https://www.gstatic.com/firebasejs/12.2.1/firebase-app.js";
-        import { getFirestore, doc, runTransaction } from "https://www.gstatic.com/firebasejs/12.2.1/firebase-firestore.js";
+        import { getFirestore, doc, getDoc, runTransaction } from "https://www.gstatic.com/firebasejs/12.2.1/firebase-firestore.js";
 
         // Your web app's Firebase configuration
         const firebaseConfig = {
-            apiKey: "AIzaSyAX0rLwhphOLJPMgMVcOzmqWRfza9NkWP4",
-            authDomain: "ozzedgive.firebaseapp.com",
-            projectId: "ozzedgive",
-            storageBucket: "ozzedgive.firebasestorage.app",
-            messagingSenderId: "1084398709607",
-            appId: "1:1084398709607:web:ab485dcb13ced66a5d1dc2",
-            measurementId: "G-550ZN035F2"
+            apiKey: "AIzaSyClM2hdJhZN48UYqUK2TBDSMobYJdDRGq0",
+            authDomain: "ozzed-giveaway.firebaseapp.com",
+            projectId: "ozzed-giveaway",
+            storageBucket: "ozzed-giveaway.firebasestorage.app",
+            messagingSenderId: "206040956411",
+            appId: "1:206040956411:web:35f288ea2e78a440785f5e"
         };
 
         // Initialize Firebase
@@ -162,6 +166,8 @@
         const giveawayElements = {
             mainMessage: document.getElementById('giveaway-main-message'),
             joinedButton: document.getElementById('joined-button'),
+            codeForm: document.getElementById('code-form'),
+            codeInput: document.getElementById('group-code'),
             iconsContainer: document.getElementById('network-icons-container'),
             mtnIcon: document.getElementById('mtn_icon'),
             airtelIcon: document.getElementById('airtel_icon'),
@@ -237,22 +243,58 @@
             return readClaimExpiry() > Date.now();
         }
         
-        function unlockGiveaway() {
-            if (!giveawayElements.iconsContainer.classList.contains('locked')) return;
+        // The unlock code is posted in the WhatsApp group. Each network's PINs
+        // live at pins/{CODE}-{network}; the database refuses to list them, so
+        // only someone who knows the code can reach them.
+        const CODE_STORAGE_KEY = 'omomoGroupCode';
+        let groupCode = '';
+
+        function normalizeCode(value) {
+            return String(value || '').trim().toUpperCase().replace(/\s+/g, '');
+        }
+
+        function savedCode() {
+            try { return normalizeCode(localStorage.getItem(CODE_STORAGE_KEY)); } catch (error) { return ''; }
+        }
+
+        function saveCode(code) {
+            try {
+                if (code) localStorage.setItem(CODE_STORAGE_KEY, code);
+                else localStorage.removeItem(CODE_STORAGE_KEY);
+                localStorage.removeItem('omomoGroupJoined');
+            } catch (error) {
+                // The code still works for this visit.
+            }
+        }
+
+        async function codeIsValid(code) {
+            if (!code || code.includes('/')) return false;
+            const snap = await getDoc(doc(db, 'pins', `${code}-mtn`));
+            return snap.exists();
+        }
+
+        let networkListenersAdded = false;
+        function unlockGiveaway(code) {
+            groupCode = code;
             giveawayElements.iconsContainer.classList.remove('locked');
-            giveawayElements.mainMessage.textContent = "Choose your network below to claim one free airtime PIN.";
-            localStorage.setItem('omomoGroupJoined', 'true');
+            giveawayElements.mainMessage.textContent = "Code accepted. Choose your network below to claim one free airtime PIN.";
+            giveawayElements.codeForm.classList.add('hidden');
+            if (networkListenersAdded) return;
+            networkListenersAdded = true;
             giveawayElements.mtnIcon.addEventListener('click', () => getPinFromFirebase('mtn'));
             giveawayElements.airtelIcon.addEventListener('click', () => getPinFromFirebase('airtel'));
             giveawayElements.gloIcon.addEventListener('click', () => getPinFromFirebase('glo'));
         }
-        
+
         function lockGiveaway() {
+            groupCode = '';
             giveawayElements.iconsContainer.classList.add('locked');
-            giveawayElements.mainMessage.textContent = "Join the Xtra Ozzed WhatsApp group, then choose your network to get free airtime.";
+            giveawayElements.codeForm.classList.remove('hidden');
+            giveawayElements.mainMessage.textContent = "Join the Xtra Ozzed WhatsApp group. The unlock code is pinned in the group: enter it below, then choose your network.";
         }
 
         async function getPinFromFirebase(network) {
+            if (!groupCode || giveawayElements.iconsContainer.classList.contains('locked')) return;
             if (hasActiveClaimLock()) {
                 giveawayElements.pinMessage.textContent = "You've already claimed a PIN. Thanks for being a fan! 🙏";
                 return;
@@ -261,13 +303,13 @@
             giveawayElements.pinMessage.textContent = 'Getting your PIN, please wait...';
             giveawayElements.iconsContainer.classList.add('locked');
 
-            const docRef = doc(db, 'recharge-pins', network);
+            const docRef = doc(db, 'pins', `${groupCode}-${network}`);
 
             try {
                 // This transaction ensures that two people can't get the same PIN at the same time.
                 const pinToGive = await runTransaction(db, async (transaction) => {
                     const docSnap = await transaction.get(docRef);
-                    if (!docSnap.exists()) { throw "Database document not found!"; }
+                    if (!docSnap.exists()) { return 'CODE_EXPIRED'; }
 
                     const pinsArray = docSnap.data().pins;
                     if (!pinsArray || pinsArray.length === 0) { return null; } // No PINs left
@@ -277,7 +319,11 @@
                     return pin;
                 });
 
-                if (pinToGive) {
+                if (pinToGive === 'CODE_EXPIRED') {
+                    saveCode('');
+                    lockGiveaway();
+                    giveawayElements.pinMessage.textContent = 'That code has changed. Check the pinned message in the WhatsApp group for the new one.';
+                } else if (pinToGive) {
                     giveawayElements.revealedPin.textContent = pinToGive;
                     giveawayElements.pinDisplay.classList.remove('hidden');
                     giveawayElements.pinMessage.textContent = 'Success! Here is your PIN. Copy and use it quickly.';
@@ -285,16 +331,17 @@
                     writeClaimLock();
                 } else {
                     giveawayElements.pinMessage.textContent = `no vex, dem don claim all ${network.toUpperCase()} PINs come tomorrow.`;
+                    giveawayElements.iconsContainer.classList.remove('locked');
                 }
             } catch (error) {
                 console.error("Error getting PIN: ", error);
                 giveawayElements.pinMessage.textContent = 'Oops! Something went wrong. Please try again.';
-                if (!localStorage.getItem('pinAlreadyClaimed')) {
+                if (!hasActiveClaimLock()) {
                     giveawayElements.iconsContainer.classList.remove('locked');
                 }
             }
         }
-        
+
         giveawayElements.copyButton.addEventListener('click', () => {
             navigator.clipboard.writeText(giveawayElements.revealedPin.textContent).then(() => {
                 giveawayElements.copyButton.textContent = 'Copied!';
@@ -302,27 +349,51 @@
             });
         });
 
-        function initializeGiveawayState() {
+        async function initializeGiveawayState() {
             if (hasActiveClaimLock()) {
                 giveawayElements.iconsContainer.classList.add('locked');
+                giveawayElements.codeForm.classList.add('hidden');
                 giveawayElements.mainMessage.textContent = "Weldone boss! You don already claim your fan gift.";
-                giveawayElements.joinedButton.disabled = true;
-                giveawayElements.joinedButton.textContent = 'Gift already claimed';
-            } else if (localStorage.getItem('omomoGroupJoined')) {
-                giveawayElements.joinedButton.textContent = 'Airtime unlocked';
-                unlockGiveaway();
-            } else {
-                lockGiveaway();
+                return;
+            }
+            lockGiveaway();
+            const code = savedCode();
+            if (!code) return;
+            try {
+                if (await codeIsValid(code)) unlockGiveaway(code);
+                else saveCode('');
+            } catch (error) {
+                // Leave the code box showing; the fan can type the code again.
             }
         }
 
-        giveawayElements.joinedButton.addEventListener('click', () => {
+        giveawayElements.codeForm.addEventListener('submit', async (event) => {
+            event.preventDefault();
             if (hasActiveClaimLock()) return;
-            localStorage.setItem('omomoGroupJoined', 'true');
-            giveawayElements.joinedButton.textContent = 'Airtime unlocked';
-            unlockGiveaway();
+            const code = normalizeCode(giveawayElements.codeInput.value);
+            if (!code) {
+                giveawayElements.pinMessage.textContent = 'Type the code from the WhatsApp group first.';
+                giveawayElements.codeInput.focus();
+                return;
+            }
+            giveawayElements.joinedButton.disabled = true;
+            giveawayElements.pinMessage.textContent = 'Checking your code...';
+            try {
+                if (await codeIsValid(code)) {
+                    saveCode(code);
+                    giveawayElements.pinMessage.textContent = '';
+                    unlockGiveaway(code);
+                } else {
+                    giveawayElements.pinMessage.textContent = "That code isn't right. Check the pinned message in the WhatsApp group.";
+                }
+            } catch (error) {
+                console.error('Error checking code: ', error);
+                giveawayElements.pinMessage.textContent = 'Oops! Something went wrong. Please try again.';
+            } finally {
+                giveawayElements.joinedButton.disabled = false;
+            }
         });
-        
+
         // --- REVEAL ANIMATIONS ---
         const io = new IntersectionObserver(entries => {
             entries.forEach(entry => {
