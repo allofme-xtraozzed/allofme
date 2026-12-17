@@ -69,7 +69,9 @@
         .project-year { color:var(--muted); font-size:.85rem; margin:0; }
         .bio { padding:100px 0; background:var(--card); }
         .bio-content { display:grid; grid-template-columns:minmax(240px,.75fr) 1.25fr; gap:clamp(28px,6vw,80px); align-items:center; }
-        .bio-image { width:100%; height:auto; aspect-ratio:auto; object-fit:contain; object-position:center; filter:none; border:2px solid var(--ink); box-shadow:14px 14px 0 rgba(17,18,15,.18); }
+        .bio-slideshow { position:relative; width:100%; max-width:420px; aspect-ratio:4/5; overflow:hidden; justify-self:center; background:#08090b; border:2px solid var(--ink); box-shadow:14px 14px 0 rgba(17,18,15,.18); }
+        .bio-slide { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; object-position:center; opacity:0; transform:scale(1.045); transition:opacity 1.2s ease,transform 5s ease; }
+        .bio-slide.is-active { opacity:1; transform:scale(1); }
         .bio-text { font-size:1.04rem; }
         .bio-text p { margin:0 0 1.2em; }
         .bio-text p:last-child { margin-bottom:0; }
@@ -97,12 +99,12 @@
         .copyright { color:rgba(255,255,255,.58); font-size:.85rem; margin:8px 0 0; }
         .reveal { opacity:0; transform:translateY(18px); transition:opacity .6s ease,transform .6s ease; }
         @media (max-width:900px) { .hero { min-height:auto; padding:120px 0 76px; } .hero-content { grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:36px; } .projects-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } }
-        @media (max-width:640px) { .container { width:min(100% - 32px,520px); } header { padding:12px 0; } .logo-img { width:40px; height:40px; } .logo-text { font-size:.8rem; } .label-name { font-size:.62rem; letter-spacing:.08em; } .label-name::before { width:14px; } .hero { padding:104px 0 58px; } .hero-content { display:flex; flex-direction:column; align-items:stretch; gap:30px; } .hero-text { order:0; gap:16px; } .artist-image { order:1; width:82%; height:390px; min-height:0; align-self:center; box-shadow:10px 10px 0 var(--acid); } .artist-name { font-size:clamp(4rem,21vw,7rem); } .artist-name small { margin-bottom:15px; } .upcoming-tag { font-size:.68rem; } .release-info { font-size:.95rem; } .big-coming { font-size:.95rem; } .hero-actions { width:100%; } .hero-actions .whatsapp-button,.hero-actions .joined-button { flex:1 1 100%; } .projects,.giveaway,.links { padding:72px 0; } .section-title { margin-bottom:38px; } .projects-grid { gap:10px; } .project-info { padding:12px; } .project-title { font-size:1rem; } .bio { padding:72px 0; } .bio-content { grid-template-columns:1fr; gap:28px; } .bio-image { width:72%; justify-self:center; } .bio-text { font-size:.98rem; } .giveaway-card { padding:32px 18px; box-shadow:8px 8px 0 var(--acid); } .network-icons { gap:8px; } .network-icons img { width:76px; height:56px; } .links-grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:9px; } .link-card { padding:13px 10px; min-height:62px; font-size:.9rem; } .link-icon { width:28px; margin-right:7px; font-size:1.25rem; } }
+        @media (max-width:640px) { .container { width:min(100% - 32px,520px); } header { padding:12px 0; } .logo-img { width:40px; height:40px; } .logo-text { font-size:.8rem; } .label-name { font-size:.62rem; letter-spacing:.08em; } .label-name::before { width:14px; } .hero { padding:104px 0 58px; } .hero-content { display:flex; flex-direction:column; align-items:stretch; gap:30px; } .hero-text { order:0; gap:16px; } .artist-image { order:1; width:82%; height:390px; min-height:0; align-self:center; box-shadow:10px 10px 0 var(--acid); } .artist-name { font-size:clamp(4rem,21vw,7rem); } .artist-name small { margin-bottom:15px; } .upcoming-tag { font-size:.68rem; } .release-info { font-size:.95rem; } .big-coming { font-size:.95rem; } .hero-actions { width:100%; } .hero-actions .whatsapp-button,.hero-actions .joined-button { flex:1 1 100%; } .projects,.giveaway,.links { padding:72px 0; } .section-title { margin-bottom:38px; } .projects-grid { gap:10px; } .project-info { padding:12px; } .project-title { font-size:1rem; } .bio { padding:72px 0; } .bio-content { grid-template-columns:1fr; gap:28px; } .bio-slideshow { width:72%; } .bio-text { font-size:.98rem; } .giveaway-card { padding:32px 18px; box-shadow:8px 8px 0 var(--acid); } .network-icons { gap:8px; } .network-icons img { width:76px; height:56px; } .links-grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:9px; } .link-card { padding:13px 10px; min-height:62px; font-size:.9rem; } .link-icon { width:28px; margin-right:7px; font-size:1.25rem; } }
         @media (max-width:640px) {
             .artist-name { width:100%; max-width:100%; font-size:clamp(2.65rem,17vw,6rem); line-height:.9; }
             .highlight { max-width:100%; font-size:clamp(2.65rem,17vw,6rem); letter-spacing:-.08em; white-space:nowrap; }
             .artist-image { width:min(100%,400px); height:auto; aspect-ratio:auto; object-fit:contain; object-position:center; }
-            .bio-image { width:min(100%,400px); height:auto; aspect-ratio:auto; object-fit:contain; object-position:center; }
+            .bio-slideshow { width:min(100%,400px); aspect-ratio:4/5; }
         }
         @media (prefers-reduced-motion:reduce) { html { scroll-behavior:auto; } *,*::before,*::after { animation-duration:.01ms !important; transition-duration:.01ms !important; } .reveal { opacity:1; transform:none; } }
     </style>
@@ -111,7 +113,7 @@
     <header><div class="container header-content"><div class="logo"><img src="log.JPG" alt="Xtra Ozzed logo" class="logo-img" /><div class="logo-text">XTRA OZZED</div></div><div class="label-name">TUNECAT RECORDS</div></div></header>
     <section class="hero"><div class="container hero-content"><img src="ozzedii.JPG" alt="Xtra Ozzed" class="artist-image"><div class="hero-text"><div class="upcoming-tag">OUT NOW · DECEMBER 11, 2026</div><h1 class="artist-name"><small>NEW SINGLE / XTRA OZZED FT. MAMA OSAZEE</small><span class="highlight">OMOMO</span></h1><p class="release-info">OMOMO is out now! Xtra Ozzed featuring Mama Osazee. A special sound, a special story, and a little something for you. Stream OMOMO, spread the love, and become part of the Chuters family.</p><div class="big-coming">GOOD MUSIC. GOOD ENERGY. LITTLE SURPRISES. 🪂</div><div class="hero-actions"><a class="whatsapp-button" href="https://chat.whatsapp.com/GzRRp9YhlRMIhINKUtaZ4b?s=cl&amp;p=i&amp;iam=2" target="_blank" rel="noopener noreferrer"><i class="fab fa-whatsapp" aria-hidden="true"></i> Join our WhatsApp community</a><a class="joined-button" href="#giveaway">Claim your airtime gift</a></div></div></div></section>
     <section class="projects"><div class="container"><h2 class="section-title">Other Projects</h2><div class="projects-grid"><a class="project-card reveal" href="https://push.fm/fl/eur18bhu" target="_blank" rel="noopener noreferrer"><img class="project-img" src="Rebirth1.jpg" alt="REBIRTH"><div class="project-info"><h3 class="project-title">Abuja Girls</h3><p class="project-year">Single • 2026</p></div></a><a class="project-card reveal" href="https://push.fm/fl/achalugo-o" target="_blank" rel="noopener noreferrer"><img class="project-img" src="Achalugo.jpg" alt="Achalugo cover art"><div class="project-info"><h3 class="project-title">Achalugo</h3><p class="project-year">Single • 2026</p></div></a><a class="project-card reveal" href="https://push.fm/fl/xtraozzed" target="_blank" rel="noopener noreferrer"><img class="project-img" src="Melanin.jpg" alt="Melanin cover art"><div class="project-info"><h3 class="project-title">Melanin</h3><p class="project-year">Single • 2026</p></div></a><a class="project-card reveal" href="https://push.fm/fl/prophecy-" target="_blank" rel="noopener noreferrer"><img class="project-img" src="Prophecy.png" alt="Prophecy cover art"><div class="project-info"><h3 class="project-title">Prophecy</h3><p class="project-year">Single • 2026</p></div></a></div></div></section>
-    <section class="bio"><div class="container"><h2 class="section-title">About Xtra Ozzed</h2><div class="bio-content reveal"><img src="ozzed.JPG" alt="Xtra Ozzed" class="bio-image"><div class="bio-text"><p>Xtra Ozzed is a fast-rising music artist hailing from Benin, Nigeria, whose sound blends raw authenticity with powerful storytelling. Known for his ability to transform life experiences into anthems of resilience and hope, he has steadily carved a space for himself in the music scene.</p>
+    <section class="bio"><div class="container"><h2 class="section-title">About Xtra Ozzed</h2><div class="bio-content reveal"><div class="bio-slideshow" data-about-slideshow role="img" aria-label="Rotating portraits of Xtra Ozzed"><img class="bio-slide is-active" src="codex-clipboard-a73c7add-4daa-4bf9-aa95-c9b4be61239c.jpg" alt=""><img class="bio-slide" src="" alt="" aria-hidden="true"></div><div class="bio-text"><p>Xtra Ozzed is a fast-rising music artist hailing from Benin, Nigeria, whose sound blends raw authenticity with powerful storytelling. Known for his ability to transform life experiences into anthems of resilience and hope, he has steadily carved a space for himself in the music scene.</p>
                                 <br>
                                 <p>His latest single, “OMOMO” featuring Mama Osazee, was released on 11 December 2026. Stream it, spread the love, and join our WhatsApp community to become part of the Chuters family.</p>
                                 <br>
@@ -409,7 +411,46 @@
 
         window.addEventListener('load', initializeGiveawayState);
     </script>
-</body>
+
+    <script>
+    (() => {
+        const slideshow = document.querySelector("[data-about-slideshow]");
+        if (!slideshow || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+        const imageSources = [
+            "codex-clipboard-a73c7add-4daa-4bf9-aa95-c9b4be61239c.jpg",
+            "codex-clipboard-deb0284e-4f20-4a66-ac26-96c90c689eea.jpg",
+            "codex-clipboard-8de29065-2197-475c-b1aa-09b773eaa1a5.jpg",
+            "codex-clipboard-c0615421-28b4-415a-9a57-ace805fb0bf2.jpg"
+        ];
+        const slides = [...slideshow.querySelectorAll(".bio-slide")];
+        let activeSlide = slides[0];
+        let currentSource = imageSources[0];
+        let deck = [];
+        function refillDeck() {
+            deck = imageSources.filter(source => source !== currentSource);
+            for (let i = deck.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [deck[i], deck[j]] = [deck[j], deck[i]];
+            }
+        }
+        setInterval(async () => {
+            if (!deck.length) refillDeck();
+            const source = deck.pop();
+            const incomingSlide = slides.find(slide => slide !== activeSlide);
+            const image = new Image();
+            image.src = source;
+            try { await image.decode(); } catch { return; }
+            incomingSlide.src = source;
+            incomingSlide.classList.add("is-active");
+            incomingSlide.removeAttribute("aria-hidden");
+            activeSlide.classList.remove("is-active");
+            activeSlide.setAttribute("aria-hidden", "true");
+            activeSlide = incomingSlide;
+            currentSource = source;
+        }, 5200);
+    })();
+    </script>
+    </body>
 </html>
 
 
