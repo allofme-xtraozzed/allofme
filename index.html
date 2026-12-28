@@ -450,7 +450,27 @@
         }, 5200);
     })();
     </script>
-    </body>
+    
+<section id="omomo-preview" style="padding:24px;max-width:520px;margin:24px auto;background:#14161a;border-radius:18px;color:white">
+  <img src="ozzedii.JPG" alt="Xtra Ozzed, OMOMO artwork" style="width:100%;max-height:240px;object-fit:cover;border-radius:12px">
+  <h2>OMOMO · Xtra Ozzed ft. Mama Osazee</h2>
+  <p>Listen to the 30-second preview</p>
+  <audio id="omomo-preview-audio" controls preload="metadata" style="width:100%" src="Omomo%20Ozzed%20(the%20album%20with%20tag)%20(1).wav"></audio>
+</section>
+<script>
+(() => {
+  const player = document.getElementById('omomo-preview-audio');
+  const preview = document.getElementById('omomo-preview');
+  const hero = document.querySelector('.hero');
+  if (hero) hero.insertAdjacentElement('afterend', preview);
+  player.addEventListener('timeupdate', () => {
+    if (player.currentTime >= 30) { player.pause(); player.currentTime = 30; }
+  });
+  player.addEventListener('play', () => { if (player.currentTime >= 30) player.currentTime = 0; });
+  player.addEventListener('seeking', () => { if (player.currentTime > 30) player.currentTime = 30; });
+})();
+</script>
+</body>
 </html>
 
 
