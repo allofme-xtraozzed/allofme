@@ -100,8 +100,8 @@
         .network-icons.locked { opacity:.35; }
         .network-icons.locked img { cursor:not-allowed; }
         .pin-display-area.hidden { display:none; }
-        .pin-display-area { display:flex; justify-content:center; align-items:center; gap:15px; max-width:420px; margin:18px auto; padding:16px; background:#292a26; border:1px solid #55564e; }
-        #revealed-pin { font-size:1.4rem; font-weight:700; letter-spacing:2px; color:#fff; }
+        .pin-display-area { display:flex; flex-wrap:wrap; justify-content:center; align-items:center; gap:15px; max-width:420px; margin:18px auto; padding:16px; background:#292a26; border:1px solid #55564e; }
+        #revealed-pin { min-width:0; font-size:clamp(1.05rem,4.6vw,1.4rem); font-weight:700; letter-spacing:1px; color:#fff; overflow-wrap:anywhere; }
         #copy-button { border:0; background:var(--acid); color:var(--ink); padding:10px 15px; cursor:pointer; font:700 1rem 'Space Grotesk',sans-serif; }
         .giveaway-card .giveaway-note { color:rgba(255,255,255,.55); font-size:.82rem; margin:10px auto 0; }
         .links-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; }
@@ -293,8 +293,9 @@
             return card.exists() ? card.data().pin : null;
         }
 
+        // Shown ready to dial, e.g. 1234-5678 becomes *311*12345678#
         function showPin(pin) {
-            ui.revealedPin.textContent = pin;
+            ui.revealedPin.textContent = `*311*${pin.replace(/\D/g, '')}#`;
             ui.pinDisplay.classList.remove('hidden');
         }
 
@@ -365,7 +366,7 @@
                 } else {
                     markClaimed();
                     showPin(await readMyCard(uid));
-                    ui.pinMessage.textContent = alreadyMine ? ALREADY_CLAIMED : 'Success! Here is your PIN. Copy and use it quickly.';
+                    ui.pinMessage.textContent = alreadyMine ? ALREADY_CLAIMED : 'Success! Copy this code and dial it to load your airtime.';
                 }
             } catch (error) {
                 console.error('Error getting card: ', error);
