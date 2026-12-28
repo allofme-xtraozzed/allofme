@@ -161,7 +161,7 @@
                 </div>
                 <p id="pin-message" role="status" style="margin-top: 20px; min-height: 20px;"></p>
                 <a class="whatsapp-button" href="https://chat.whatsapp.com/GzRRp9YhlRMIhINKUtaZ4b?s=cl&amp;p=i&amp;iam=2" target="_blank" rel="noopener noreferrer"><i class="fab fa-whatsapp" aria-hidden="true"></i> Join our WhatsApp community</a>
-                <p class="giveaway-note">Join the movement. You’re welcome here! One free airtime card per phone, while they last.</p>
+                <p class="giveaway-note">Join the movement. You’re welcome here! One free airtime card per phone, while they last. We check your phone type and connection to keep it fair.</p>
             </div>
         </div>
     </section>
@@ -272,6 +272,70 @@
             return phonePromise;
         }
 
+        // --- PHONE CHECK ---
+        // Recognises a phone that comes back after its browser forgot everything
+        // (private tabs, links opened inside other apps). Uses only things that
+        // are the same in every browser on the phone, plus its network, and
+        // stores them scrambled. The database rules refuse a repeat for 7 days.
+        const PHONE_LOCK_MS = 7 * 24 * 60 * 60 * 1000;
+
+        async function networkArea() {
+            for (const host of ['1.1.1.1', 'www.cloudflare.com']) {
+                try {
+                    const reply = await fetch(`https://${host}/cdn-cgi/trace`, { cache: 'no-store', signal: AbortSignal.timeout(6000) });
+                    const ip = (await reply.text()).match(/^ip=(.+)$/m)?.[1];
+                    if (ip) return ip.includes(':') ? ip.split(':').slice(0, 2).join(':') : ip.split('.').slice(0, 2).join('.');
+                } catch (error) { /* try the next one */ }
+            }
+            throw new Error('Could not check the connection');
+        }
+
+        function graphicsChip() {
+            const gl = document.createElement('canvas').getContext('webgl');
+            const info = gl?.getExtension('WEBGL_debug_renderer_info');
+            const name = String(gl?.getParameter(info ? info.UNMASKED_RENDERER_WEBGL : gl.RENDERER) ?? '');
+            gl?.getExtension('WEBGL_lose_context')?.loseContext();
+            const chip = name.match(/(adreno|mali|powervr|xclipse|apple)[^,]*/i)?.[0] ?? name;
+            return chip.toLowerCase().replace('(tm)', '').replace(/[^a-z0-9]/g, '');
+        }
+
+        async function readPhone() {
+            const agent = navigator.userAgent;
+            const hints = await navigator.userAgentData?.getHighEntropyValues?.(['model', 'platformVersion']).catch(() => null);
+            const model = hints?.model || agent.match(/Android [^;]+; ([^;)]+?)(?: Build|\)|;)/)?.[1] || agent.match(/iPhone|iPad/)?.[0] || '';
+            const system = hints?.platformVersion || agent.match(/(?:Android|OS) ([\d._]+)/)?.[1] || '';
+            return [
+                model.trim().toLowerCase(),
+                system.split(/[._]/)[0],
+                [screen.width, screen.height].sort((a, b) => a - b).join('x'),
+                navigator.hardwareConcurrency,
+                graphicsChip(),
+                Intl.DateTimeFormat().resolvedOptions().timeZone,
+                await networkArea()
+            ].join('|');
+        }
+
+        let phoneCodePromise = null;
+        function phoneCode() {
+            phoneCodePromise ??= (async () => {
+                const bytes = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(await readPhone()));
+                return [...new Uint8Array(bytes)].map(byte => byte.toString(16).padStart(2, '0')).join('');
+            })().catch(error => { phoneCodePromise = null; throw error; });
+            return phoneCodePromise;
+        }
+
+        const isRecent = (seen, now) => seen.exists() && now - seen.data().at.toMillis() < PHONE_LOCK_MS;
+
+        // Lets a returning phone know straight away, before it hears the whole demo.
+        async function checkReturningPhone() {
+            const { uid } = await phone();
+            const seen = await getDoc(doc(db, 'phones', await phoneCode()));
+            if (!isRecent(seen, await serverNow()) || seen.data().uid === uid) return;
+            claimed = true;
+            ui.pinMessage.textContent = ALREADY_CLAIMED;
+            refresh();
+        }
+
         // Tells the database when this phone started the demo.
         let listenPromise = null;
         function recordListen() {
@@ -305,29 +369,33 @@
             refresh();
         }
 
-        // The daily limit follows Nigerian time, using the web server's clock
-        // because phone clocks are often wrong.
-        async function lagosDay() {
+        // The web server's clock, because phone clocks are often wrong.
+        async function serverNow() {
             let now = Date.now();
             try {
                 const reply = await fetch(location.pathname, { method: 'HEAD', cache: 'no-store' });
                 now = Date.parse(reply.headers.get('date')) || now;
             } catch (error) { /* fall back to the phone's clock */ }
-            return Math.floor((now + 3600000) / 86400000);
+            return now;
         }
 
         async function takeCard(uid, network) {
             const stockRef = doc(db, 'stock', network);
+            const code = await phoneCode();
+            const phoneRef = doc(db, 'phones', code);
             for (let attempt = 0; ; attempt++) {
-                const day = await lagosDay();
+                const now = await serverNow();
+                const day = Math.floor((now + 3600000) / 86400000); // Nigerian time
                 try {
                     return await runTransaction(db, async transaction => {
                         const stock = (await transaction.get(stockRef)).data();
+                        if (isRecent(await transaction.get(phoneRef), now)) return 'claimed';
                         if (!stock) return 'finished';
                         const today = stock.day === day ? stock.today : 0;
                         if (today >= stock.limit) return 'limit';
                         transaction.update(stockRef, { next: stock.next + 1, day, today: today + 1 });
-                        transaction.set(doc(db, 'claims', uid), { network, n: stock.next, at: serverTimestamp() });
+                        transaction.set(doc(db, 'claims', uid), { network, n: stock.next, phone: code, at: serverTimestamp() });
+                        transaction.set(phoneRef, { uid, at: serverTimestamp() });
                         return 'ok';
                     });
                 } catch (error) {
@@ -359,7 +427,10 @@
                 const alreadyMine = (await getDoc(doc(db, 'claims', uid))).exists();
                 if (!alreadyMine) result = await takeCard(uid, network);
 
-                if (result === 'limit') {
+                if (result === 'claimed') {
+                    claimed = true;
+                    ui.pinMessage.textContent = ALREADY_CLAIMED;
+                } else if (result === 'limit') {
                     ui.pinMessage.textContent = `Today's ${NETWORK_NAMES[network]} cards are finished. Come back tomorrow or choose another network.`;
                 } else if (result === 'finished') {
                     ui.pinMessage.textContent = `no vex, dem don claim all ${NETWORK_NAMES[network]} cards. Try another network.`;
@@ -419,7 +490,9 @@
 
         let heardTo = 0;
         ui.player.addEventListener('play', () => {
-            if (!claimed) recordListen().catch(error => console.error('Could not save the listen: ', error));
+            if (claimed) return;
+            recordListen().catch(error => console.error('Could not save the listen: ', error));
+            checkReturningPhone().catch(error => console.error('Could not check the phone: ', error));
         });
         ui.player.addEventListener('timeupdate', () => {
             const now = ui.player.currentTime;
