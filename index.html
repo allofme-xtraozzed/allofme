@@ -37,6 +37,24 @@
         .hero::after { content:''; position:absolute; z-index:-1; width:58vw; height:58vw; max-width:800px; max-height:800px; min-width:500px; min-height:500px; right:-12vw; top:5%; border:1px solid rgba(199,165,106,.2); border-radius:50%; box-shadow:0 0 0 48px rgba(199,165,106,.035),0 0 0 96px rgba(199,165,106,.025); }
         .hero-content { display:grid; grid-template-columns:minmax(280px,.82fr) minmax(0,1.18fr); gap:clamp(38px,7vw,100px); align-items:center; }
         .artist-image { width:100%; height:auto; min-height:0; object-fit:contain; object-position:center; display:block; filter:none; border:1px solid rgba(255,255,255,.35); box-shadow:18px 18px 0 var(--acid); }
+        .cover { position:relative; scroll-margin-top:96px; }
+        .cover-player { position:absolute; left:14px; right:14px; bottom:-34px; display:flex; align-items:center; }
+        .disc { position:relative; z-index:1; flex:none; width:112px; height:112px; padding:0; border:0; border-radius:50%; background:var(--ink); cursor:pointer; transition:transform .2s ease; }
+        .disc:hover { transform:scale(1.06) rotate(-6deg); }
+        .disc-vinyl { position:absolute; inset:7px; border-radius:50%; background:conic-gradient(from 20deg,transparent 0 8%,rgba(255,255,255,.2) 13%,transparent 18% 50%,transparent 58%,rgba(255,255,255,.2) 63%,transparent 68%),repeating-radial-gradient(circle,#0b0b0a 0 2px,#262722 2px 3px); animation:disc-spin 2.4s linear infinite paused; }
+        .cover.is-playing .disc-vinyl { animation-play-state:running; }
+        @keyframes disc-spin { to { transform:rotate(360deg); } }
+        .disc-ring { position:absolute; inset:0; width:100%; height:100%; transform:rotate(-90deg); fill:none; stroke:rgba(255,255,255,.22); stroke-width:4; }
+        #play-progress { stroke:var(--acid); stroke-dasharray:0 100; }
+        .disc-label { position:absolute; inset:31px; display:grid; place-items:center; border-radius:50%; background:var(--acid); }
+        .disc-label svg { width:28px; height:28px; fill:var(--ink); }
+        .icon-pause,.cover.is-playing .icon-play { display:none; }
+        .cover.is-playing .icon-pause { display:inline; }
+        .cover-caption { min-width:0; margin-left:-30px; padding:11px 16px 11px 44px; display:flex; flex-direction:column; gap:2px; background:var(--ink); color:#fff; border:1px solid rgba(255,255,255,.35); font-size:.82rem; line-height:1.35; }
+        .cover-caption strong { font-size:1rem; font-variant-numeric:tabular-nums; }
+        .cover-caption span { color:rgba(255,255,255,.75); }
+        .cover-caption a { align-self:flex-start; margin-top:6px; padding:7px 12px; background:var(--acid); color:var(--ink); font-weight:700; text-decoration:none; }
+        .cover-caption a[hidden] { display:none; }
         .hero-text { display:flex; flex-direction:column; align-items:flex-start; gap:20px; }
         .upcoming-tag { color:var(--ink); background:var(--acid); padding:9px 14px; font-size:.78rem; font-weight:700; letter-spacing:.14em; transform:rotate(-2deg); }
         .artist-name { margin:0; font:clamp(4.6rem,10vw,9.6rem)/.78 'Archivo Black',sans-serif; letter-spacing:-.09em; text-transform:uppercase; }
@@ -48,12 +66,8 @@
         .whatsapp-button,.joined-button { display:inline-flex; align-items:center; justify-content:center; gap:10px; min-height:52px; border:2px solid transparent; padding:14px 20px; font:700 .95rem 'Space Grotesk',sans-serif; text-decoration:none; cursor:pointer; transition:transform .2s ease,background .2s ease,box-shadow .2s ease; }
         .whatsapp-button { background:var(--green); color:#071b0e; }
         .whatsapp-button:hover { background:#55ed83; transform:translateY(-3px); box-shadow:5px 5px 0 var(--acid); }
+        .joined-button[hidden] { display:none; }
         .joined-button { background:var(--acid); color:var(--ink); }
-        .code-form { max-width:480px; margin:22px auto 0; }
-        .code-label { display:block; color:rgba(255,255,255,.75); font-size:.9rem; margin-bottom:10px; }
-        .code-row { display:flex; gap:10px; flex-wrap:wrap; }
-        .code-input { flex:1 1 180px; min-height:52px; padding:0 14px; border:2px solid rgba(255,255,255,.35); background:#0b0c0e; color:#fff; font:700 1rem 'Space Grotesk',sans-serif; letter-spacing:.06em; text-transform:uppercase; }
-        .code-input:focus { outline:none; border-color:var(--acid); }
         .joined-button:hover { background:#ddc28f; transform:translateY(-3px); box-shadow:5px 5px 0 #fff; }
         .joined-button:focus-visible,.whatsapp-button:focus-visible,a:focus-visible,button:focus-visible { outline:3px solid #596bff; outline-offset:4px; }
         .giveaway-note { color:var(--muted); font-size:.86rem; margin-top:12px; }
@@ -99,11 +113,10 @@
         .copyright { color:rgba(255,255,255,.58); font-size:.85rem; margin:8px 0 0; }
         .reveal { opacity:0; transform:translateY(18px); transition:opacity .6s ease,transform .6s ease; }
         @media (max-width:900px) { .hero { min-height:auto; padding:120px 0 76px; } .hero-content { grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:36px; } .projects-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } }
-        @media (max-width:640px) { .container { width:min(100% - 32px,520px); } header { padding:12px 0; } .logo-img { width:40px; height:40px; } .logo-text { font-size:.8rem; } .label-name { font-size:.62rem; letter-spacing:.08em; } .label-name::before { width:14px; } .hero { padding:104px 0 58px; } .hero-content { display:flex; flex-direction:column; align-items:stretch; gap:30px; } .hero-text { order:0; gap:16px; } .artist-image { order:1; width:82%; height:390px; min-height:0; align-self:center; box-shadow:10px 10px 0 var(--acid); } .artist-name { font-size:clamp(4rem,21vw,7rem); } .artist-name small { margin-bottom:15px; } .upcoming-tag { font-size:.68rem; } .release-info { font-size:.95rem; } .big-coming { font-size:.95rem; } .hero-actions { width:100%; } .hero-actions .whatsapp-button,.hero-actions .joined-button { flex:1 1 100%; } .projects,.giveaway,.links { padding:72px 0; } .section-title { margin-bottom:38px; } .projects-grid { gap:10px; } .project-info { padding:12px; } .project-title { font-size:1rem; } .bio { padding:72px 0; } .bio-content { grid-template-columns:1fr; gap:28px; } .bio-slideshow { width:72%; } .bio-text { font-size:.98rem; } .giveaway-card { padding:32px 18px; box-shadow:8px 8px 0 var(--acid); } .network-icons { gap:8px; } .network-icons img { width:76px; height:56px; } .links-grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:9px; } .link-card { padding:13px 10px; min-height:62px; font-size:.9rem; } .link-icon { width:28px; margin-right:7px; font-size:1.25rem; } }
+        @media (max-width:640px) { .container { width:min(100% - 32px,520px); } header { padding:12px 0; } .logo-img { width:40px; height:40px; } .logo-text { font-size:.8rem; } .label-name { font-size:.62rem; letter-spacing:.08em; } .label-name::before { width:14px; } .hero { padding:104px 0 58px; } .hero-content { display:flex; flex-direction:column; align-items:stretch; gap:30px; } .hero-text { order:0; gap:16px; } .cover { order:1; width:min(100%,400px); align-self:center; margin-bottom:34px; } .artist-image { box-shadow:10px 10px 0 var(--acid); } .artist-name { font-size:clamp(4rem,21vw,7rem); } .artist-name small { margin-bottom:15px; } .upcoming-tag { font-size:.68rem; } .release-info { font-size:.95rem; } .big-coming { font-size:.95rem; } .hero-actions { width:100%; } .hero-actions .whatsapp-button,.hero-actions .joined-button { flex:1 1 100%; } .projects,.giveaway,.links { padding:72px 0; } .section-title { margin-bottom:38px; } .projects-grid { gap:10px; } .project-info { padding:12px; } .project-title { font-size:1rem; } .bio { padding:72px 0; } .bio-content { grid-template-columns:1fr; gap:28px; } .bio-slideshow { width:72%; } .bio-text { font-size:.98rem; } .giveaway-card { padding:32px 18px; box-shadow:8px 8px 0 var(--acid); } .network-icons { gap:8px; } .network-icons img { width:76px; height:56px; } .links-grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:9px; } .link-card { padding:13px 10px; min-height:62px; font-size:.9rem; } .link-icon { width:28px; margin-right:7px; font-size:1.25rem; } }
         @media (max-width:640px) {
             .artist-name { width:100%; max-width:100%; font-size:clamp(2.65rem,17vw,6rem); line-height:.9; }
             .highlight { max-width:100%; font-size:clamp(2.65rem,17vw,6rem); letter-spacing:-.08em; white-space:nowrap; }
-            .artist-image { width:min(100%,400px); height:auto; aspect-ratio:auto; object-fit:contain; object-position:center; }
             .bio-slideshow { width:min(100%,400px); aspect-ratio:4/5; }
         }
         @media (prefers-reduced-motion:reduce) { html { scroll-behavior:auto; } *,*::before,*::after { animation-duration:.01ms !important; transition-duration:.01ms !important; } .reveal { opacity:1; transform:none; } }
@@ -111,7 +124,18 @@
 </head>
 <body>
     <header><div class="container header-content"><div class="logo"><img src="log.JPG" alt="Xtra Ozzed logo" class="logo-img" /><div class="logo-text">XTRA OZZED</div></div><div class="label-name">TUNECAT RECORDS</div></div></header>
-    <section class="hero"><div class="container hero-content"><img src="ozzedii.JPG" alt="Xtra Ozzed" class="artist-image"><div class="hero-text"><div class="upcoming-tag">OUT NOW · DECEMBER 11, 2026</div><h1 class="artist-name"><small>NEW SINGLE / XTRA OZZED FT. MAMA OSAZEE</small><span class="highlight">OMOMO</span></h1><p class="release-info">OMOMO is out now! Xtra Ozzed featuring Mama Osazee. A special sound, a special story, and a little something for you. Stream OMOMO, spread the love, and become part of the Chuters family.</p><div class="big-coming">GOOD MUSIC. GOOD ENERGY. LITTLE SURPRISES. 🪂</div><div class="hero-actions"><a class="whatsapp-button" href="https://chat.whatsapp.com/GzRRp9YhlRMIhINKUtaZ4b?s=cl&amp;p=i&amp;iam=2" target="_blank" rel="noopener noreferrer"><i class="fab fa-whatsapp" aria-hidden="true"></i> Join our WhatsApp community</a><a class="joined-button" href="#giveaway">Claim your airtime gift</a></div></div></div></section>
+    <section class="hero"><div class="container hero-content"><div class="cover" id="omomo-preview">
+            <img src="ozzedii.JPG" alt="OMOMO cover art, Xtra Ozzed ft. Mama Osazee" class="artist-image">
+            <div class="cover-player">
+                <button class="disc" id="play-button" type="button" aria-label="Play the OMOMO demo">
+                    <span class="disc-vinyl" aria-hidden="true"></span>
+                    <svg class="disc-ring" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="47" pathLength="100"/><circle id="play-progress" cx="50" cy="50" r="47" pathLength="100"/></svg>
+                    <span class="disc-label" aria-hidden="true"><svg viewBox="0 0 24 24"><path class="icon-play" d="M8 5v14l11-7z"/><path class="icon-pause" d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg></span>
+                </button>
+                <div class="cover-caption"><strong id="play-title">Play the demo</strong><span id="preview-note">Hear it to the end to unlock free airtime.</span><a id="claim-link" href="#giveaway" hidden>Get your card</a></div>
+            </div>
+            <audio id="omomo-preview-audio" preload="metadata" src="omomo-preview-36.mp3"></audio>
+        </div><div class="hero-text"><div class="upcoming-tag">OUT NOW · DECEMBER 11, 2026</div><h1 class="artist-name"><small>NEW SINGLE / XTRA OZZED FT. MAMA OSAZEE</small><span class="highlight">OMOMO</span></h1><p class="release-info">OMOMO is out now! Xtra Ozzed featuring Mama Osazee. A special sound, a special story, and a little something for you. Stream OMOMO, spread the love, and become part of the Chuters family.</p><div class="big-coming">GOOD MUSIC. GOOD ENERGY. LITTLE SURPRISES. 🪂</div><div class="hero-actions"><a class="whatsapp-button" href="https://chat.whatsapp.com/GzRRp9YhlRMIhINKUtaZ4b?s=cl&amp;p=i&amp;iam=2" target="_blank" rel="noopener noreferrer"><i class="fab fa-whatsapp" aria-hidden="true"></i> Join our WhatsApp community</a><a class="joined-button" href="#giveaway">Claim your airtime gift</a></div></div></div></section>
     <section class="projects"><div class="container"><h2 class="section-title">Other Projects</h2><div class="projects-grid"><a class="project-card reveal" href="https://push.fm/fl/eur18bhu" target="_blank" rel="noopener noreferrer"><img class="project-img" src="Rebirth1.jpg" alt="REBIRTH"><div class="project-info"><h3 class="project-title">Abuja Girls</h3><p class="project-year">Single • 2026</p></div></a><a class="project-card reveal" href="https://push.fm/fl/achalugo-o" target="_blank" rel="noopener noreferrer"><img class="project-img" src="Achalugo.jpg" alt="Achalugo cover art"><div class="project-info"><h3 class="project-title">Achalugo</h3><p class="project-year">Single • 2026</p></div></a><a class="project-card reveal" href="https://push.fm/fl/xtraozzed" target="_blank" rel="noopener noreferrer"><img class="project-img" src="Melanin.jpg" alt="Melanin cover art"><div class="project-info"><h3 class="project-title">Melanin</h3><p class="project-year">Single • 2026</p></div></a><a class="project-card reveal" href="https://push.fm/fl/prophecy-" target="_blank" rel="noopener noreferrer"><img class="project-img" src="Prophecy.png" alt="Prophecy cover art"><div class="project-info"><h3 class="project-title">Prophecy</h3><p class="project-year">Single • 2026</p></div></a></div></div></section>
     <section class="bio"><div class="container"><h2 class="section-title">About Xtra Ozzed</h2><div class="bio-content reveal"><div class="bio-slideshow" data-about-slideshow role="img" aria-label="Rotating portraits of Xtra Ozzed"><img class="bio-slide is-active" src="codex-clipboard-a73c7add-4daa-4bf9-aa95-c9b4be61239c.jpg" alt=""><img class="bio-slide" src="" alt="" aria-hidden="true"></div><div class="bio-text"><p>Xtra Ozzed is a fast-rising music artist hailing from Benin, Nigeria, whose sound blends raw authenticity with powerful storytelling. Known for his ability to transform life experiences into anthems of resilience and hope, he has steadily carved a space for himself in the music scene.</p>
                                 <br>
@@ -124,20 +148,20 @@
         <div class="container">
             <h2 class="section-title">A Little Something For You</h2>
             <div class="giveaway-card reveal">
-                <p id="giveaway-main-message">There’s a special airtime gift waiting for you when you join our WhatsApp community. The unlock code is pinned there: enter it below, then choose your network.</p>
+                <p id="giveaway-main-message">Listen to the OMOMO demo to the end, then choose your network to claim one free airtime card.</p>
+                <a class="joined-button" id="listen-link" href="#omomo-preview">Listen to the demo</a>
                 <div id="network-icons-container" class="network-icons locked">
-                    <img src="mtn.png" alt="MTN" id="mtn_icon">
-                    <img src="airtel.png" alt="Airtel" id="airtel_icon">
-                    <img src="glo.png" alt="Glo" id="glo_icon">
+                    <img src="mtn.png" alt="MTN" id="mtn_icon" role="button" tabindex="0">
+                    <img src="airtel.png" alt="Airtel" id="airtel_icon" role="button" tabindex="0">
+                    <img src="glo.png" alt="Glo" id="glo_icon" role="button" tabindex="0">
                 </div>
                 <div id="pin-display" class="pin-display-area hidden">
                     <span id="revealed-pin">***************</span>
                     <button id="copy-button">Copy</button>
                 </div>
-                <p id="pin-message" style="margin-top: 20px; min-height: 20px;"></p>
+                <p id="pin-message" role="status" style="margin-top: 20px; min-height: 20px;"></p>
                 <a class="whatsapp-button" href="https://chat.whatsapp.com/GzRRp9YhlRMIhINKUtaZ4b?s=cl&amp;p=i&amp;iam=2" target="_blank" rel="noopener noreferrer"><i class="fab fa-whatsapp" aria-hidden="true"></i> Join our WhatsApp community</a>
-                <form id="code-form" class="code-form" autocomplete="off"><label for="group-code" class="code-label">Enter the code from our WhatsApp community</label><div class="code-row"><input id="group-code" class="code-input" type="text" autocapitalize="characters" spellcheck="false" placeholder="Group code" maxlength="40"><button class="joined-button" id="joined-button" type="submit">Unlock airtime</button></div></form>
-                <p class="giveaway-note">Join the movement. You’re welcome here! One free airtime PIN per browser every 30 days, while they last.</p>
+                <p class="giveaway-note">Join the movement. You’re welcome here! One free airtime card per phone, while they last.</p>
             </div>
         </div>
     </section>
@@ -148,7 +172,9 @@
     <script type="module">
         // Import the functions for Firebase v9+ (Modular SDK)
         import { initializeApp } from "https://www.gstatic.com/firebasejs/12.2.1/firebase-app.js";
-        import { getFirestore, doc, getDoc, runTransaction } from "https://www.gstatic.com/firebasejs/12.2.1/firebase-firestore.js";
+        import { initializeAppCheck, ReCaptchaEnterpriseProvider } from "https://www.gstatic.com/firebasejs/12.2.1/firebase-app-check.js";
+        import { getAuth, signInAnonymously } from "https://www.gstatic.com/firebasejs/12.2.1/firebase-auth.js";
+        import { getFirestore, doc, getDoc, setDoc, runTransaction, serverTimestamp } from "https://www.gstatic.com/firebasejs/12.2.1/firebase-firestore.js";
 
         // Your web app's Firebase configuration
         const firebaseConfig = {
@@ -162,239 +188,269 @@
 
         // Initialize Firebase
         const app = initializeApp(firebaseConfig);
+        // Bot check: Firebase only answers requests that come from this site.
+        initializeAppCheck(app, {
+            provider: new ReCaptchaEnterpriseProvider('6LfYYlMuAAAAAGPEOXVhEBGDPpvPoyVnXAyfPigu'),
+            isTokenAutoRefreshEnabled: false
+        });
+        const auth = getAuth(app);
         const db = getFirestore(app);
 
         // --- GIVEAWAY SCRIPT ---
-        const giveawayElements = {
+        // Listen to the demo to the end, then pick one card. The database rules
+        // enforce the real limits (see firestore rules): one card per phone ID,
+        // 30 seconds after the demo starts, a daily limit per network, and a
+        // phone can only ever open the card that was given to it.
+        const DEMO_SECONDS = 30;
+        const LISTENED_KEY = 'omomoDemoFinished';
+        const CLAIMED_KEY = 'omomoCardClaimed';
+        const LISTEN_FIRST = 'Please listen to the demo to the end to claim your card.';
+        const ALREADY_CLAIMED = 'You have already claimed your card.';
+        const NETWORK_NAMES = { mtn: 'MTN', airtel: 'Airtel', glo: 'Glo' };
+
+        const ui = {
             mainMessage: document.getElementById('giveaway-main-message'),
-            joinedButton: document.getElementById('joined-button'),
-            codeForm: document.getElementById('code-form'),
-            codeInput: document.getElementById('group-code'),
-            iconsContainer: document.getElementById('network-icons-container'),
-            mtnIcon: document.getElementById('mtn_icon'),
-            airtelIcon: document.getElementById('airtel_icon'),
-            gloIcon: document.getElementById('glo_icon'),
+            icons: document.getElementById('network-icons-container'),
             pinDisplay: document.getElementById('pin-display'),
             revealedPin: document.getElementById('revealed-pin'),
             copyButton: document.getElementById('copy-button'),
-            pinMessage: document.getElementById('pin-message')
+            pinMessage: document.getElementById('pin-message'),
+            listenLink: document.getElementById('listen-link'),
+            player: document.getElementById('omomo-preview-audio'),
+            previewNote: document.getElementById('preview-note'),
+            claimLink: document.getElementById('claim-link'),
+            cover: document.getElementById('omomo-preview'),
+            playButton: document.getElementById('play-button'),
+            playTitle: document.getElementById('play-title'),
+            playProgress: document.getElementById('play-progress')
         };
 
-        // Browser-only repeat-claim friction. A first-party cookie complements
-        // localStorage so clearing just one of them does not reset the 30-day lock.
-        // Both stores are still specific to this browser profile and can be cleared.
-        const CLAIM_LOCK_MS = 30 * 24 * 60 * 60 * 1000;
-        const CLAIM_STORAGE_KEY = 'omomoPinClaimExpiresAt';
-        const CLAIM_COOKIE = 'omomoPinClaimExpiresAt';
+        function remember(key) {
+            try { localStorage.setItem(key, 'true'); } catch (error) { /* still works for this visit */ }
+        }
 
-        function readClaimExpiry() {
-            const values = [];
+        function remembered(key) {
+            try { return localStorage.getItem(key) === 'true'; } catch (error) { return false; }
+        }
+
+        // Fans who claimed on the old version of this page count as claimed.
+        function claimedOnOldPage() {
+            return remembered('pinAlreadyClaimed') || document.cookie.includes('omomoPinClaimExpiresAt=');
+        }
+
+        let claimed = remembered(CLAIMED_KEY) || claimedOnOldPage();
+        let listened = remembered(LISTENED_KEY);
+        let busy = false;
+        let listenReadyAt = 0;
+
+        function refresh() {
+            const open = listened && !claimed;
+            ui.icons.classList.toggle('locked', !open || busy);
+            ui.listenLink.hidden = listened || claimed;
+            ui.claimLink.hidden = !open;
+            if (claimed) {
+                ui.mainMessage.textContent = ALREADY_CLAIMED;
+                ui.previewNote.textContent = ALREADY_CLAIMED;
+            } else if (listened) {
+                ui.mainMessage.textContent = 'Thanks for listening! Choose your network to claim one free airtime card.';
+                ui.previewNote.textContent = 'You unlocked a free airtime card.';
+            } else {
+                ui.mainMessage.textContent = 'Listen to the OMOMO demo to the end, then choose your network to claim one free airtime card.';
+                ui.previewNote.textContent = 'Hear it to the end to unlock free airtime.';
+            }
+        }
+
+        const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
+
+        // Each phone gets its own hidden ID. Nothing is asked of the fan.
+        let phonePromise = null;
+        function phone() {
+            phonePromise ??= (async () => {
+                await auth.authStateReady();
+                return auth.currentUser ?? (await signInAnonymously(auth)).user;
+            })().catch(error => { phonePromise = null; throw error; });
+            return phonePromise;
+        }
+
+        // Tells the database when this phone started the demo.
+        let listenPromise = null;
+        function recordListen() {
+            listenPromise ??= (async () => {
+                const { uid } = await phone();
+                const ref = doc(db, 'listens', uid);
+                if ((await getDoc(ref)).exists()) return;
+                await setDoc(ref, { at: serverTimestamp() });
+                listenReadyAt = Date.now() + (DEMO_SECONDS + 1) * 1000;
+            })().catch(error => { listenPromise = null; throw error; });
+            return listenPromise;
+        }
+
+        async function readMyCard(uid) {
+            const claim = await getDoc(doc(db, 'claims', uid));
+            if (!claim.exists()) return null;
+            const { network, n } = claim.data();
+            const card = await getDoc(doc(db, 'cards', `${network}-${n}`));
+            return card.exists() ? card.data().pin : null;
+        }
+
+        function showPin(pin) {
+            ui.revealedPin.textContent = pin;
+            ui.pinDisplay.classList.remove('hidden');
+        }
+
+        function markClaimed() {
+            claimed = true;
+            remember(CLAIMED_KEY);
+            refresh();
+        }
+
+        // The daily limit follows Nigerian time, using the web server's clock
+        // because phone clocks are often wrong.
+        async function lagosDay() {
+            let now = Date.now();
             try {
-                const stored = Number(localStorage.getItem(CLAIM_STORAGE_KEY));
-                if (Number.isFinite(stored) && stored > 0) values.push(stored);
+                const reply = await fetch(location.pathname, { method: 'HEAD', cache: 'no-store' });
+                now = Date.parse(reply.headers.get('date')) || now;
+            } catch (error) { /* fall back to the phone's clock */ }
+            return Math.floor((now + 3600000) / 86400000);
+        }
 
-                // Migrate the previous non-expiring localStorage flag to a 30-day lock.
-                if (localStorage.getItem('pinAlreadyClaimed') === 'true' && !stored) {
-                    values.push(Date.now() + CLAIM_LOCK_MS);
+        async function takeCard(uid, network) {
+            const stockRef = doc(db, 'stock', network);
+            for (let attempt = 0; ; attempt++) {
+                const day = await lagosDay();
+                try {
+                    return await runTransaction(db, async transaction => {
+                        const stock = (await transaction.get(stockRef)).data();
+                        if (!stock) return 'finished';
+                        const today = stock.day === day ? stock.today : 0;
+                        if (today >= stock.limit) return 'limit';
+                        transaction.update(stockRef, { next: stock.next + 1, day, today: today + 1 });
+                        transaction.set(doc(db, 'claims', uid), { network, n: stock.next, at: serverTimestamp() });
+                        return 'ok';
+                    });
+                } catch (error) {
+                    // An empty slot means this network has run out of cards.
+                    const stock = (await getDoc(stockRef)).data();
+                    const slot = await getDoc(doc(db, 'cards', `${network}-${stock.next}`)).catch(() => null);
+                    if (slot && !slot.exists()) return 'finished';
+                    // Otherwise another fan probably took that number first: try the next one.
+                    if (attempt >= 4) throw error;
+                    await wait(300 + Math.random() * 900);
                 }
-            } catch (error) {
-                // Cookie fallback below still works when localStorage is unavailable.
             }
+        }
 
+        async function claimCard(network) {
+            if (busy) return;
+            if (claimed) { ui.pinMessage.textContent = ALREADY_CLAIMED; return; }
+            if (!listened) { ui.pinMessage.textContent = LISTEN_FIRST; return; }
+
+            busy = true;
+            refresh();
+            ui.pinMessage.textContent = 'Getting your card, please wait...';
             try {
-                const cookie = document.cookie.split('; ').find(item => item.startsWith(CLAIM_COOKIE + '='));
-                if (cookie) {
-                    const expiry = Number(decodeURIComponent(cookie.split('=').slice(1).join('=')));
-                    if (Number.isFinite(expiry) && expiry > 0) values.push(expiry);
-                }
-            } catch (error) {
-                // Continue with any value available from localStorage.
-            }
+                const { uid } = await phone();
+                await recordListen();
+                await wait(Math.max(0, listenReadyAt - Date.now()));
 
-            const latestExpiry = Math.max(0, ...values);
-            if (latestExpiry <= Date.now()) {
-                clearClaimLock();
-                return 0;
-            }
-            writeClaimLock(latestExpiry);
-            return latestExpiry;
-        }
+                let result = 'ok';
+                const alreadyMine = (await getDoc(doc(db, 'claims', uid))).exists();
+                if (!alreadyMine) result = await takeCard(uid, network);
 
-        function writeClaimLock(expiry = Date.now() + CLAIM_LOCK_MS) {
-            try {
-                localStorage.setItem(CLAIM_STORAGE_KEY, String(expiry));
-                localStorage.setItem('pinAlreadyClaimed', 'true');
-            } catch (error) {
-                // The cookie remains available if localStorage is blocked.
-            }
-            const secure = location.protocol === 'https:' ? '; Secure' : '';
-            document.cookie = `${CLAIM_COOKIE}=${encodeURIComponent(expiry)}; Max-Age=2592000; Path=/; SameSite=Lax${secure}`;
-        }
-
-        function clearClaimLock() {
-            try {
-                localStorage.removeItem(CLAIM_STORAGE_KEY);
-                localStorage.removeItem('pinAlreadyClaimed');
-            } catch (error) {
-                // Ignore storage restrictions.
-            }
-            document.cookie = `${CLAIM_COOKIE}=; Max-Age=0; Path=/; SameSite=Lax`;
-        }
-
-        function hasActiveClaimLock() {
-            return readClaimExpiry() > Date.now();
-        }
-        
-        // The unlock code is posted in our WhatsApp community. Each network's PINs
-        // live at pins/{CODE}-{network}; the database refuses to list them, so
-        // only someone who knows the code can reach them.
-        const CODE_STORAGE_KEY = 'omomoGroupCode';
-        let groupCode = '';
-
-        function normalizeCode(value) {
-            return String(value || '').trim().toUpperCase().replace(/\s+/g, '');
-        }
-
-        function savedCode() {
-            try { return normalizeCode(localStorage.getItem(CODE_STORAGE_KEY)); } catch (error) { return ''; }
-        }
-
-        function saveCode(code) {
-            try {
-                if (code) localStorage.setItem(CODE_STORAGE_KEY, code);
-                else localStorage.removeItem(CODE_STORAGE_KEY);
-                localStorage.removeItem('omomoGroupJoined');
-            } catch (error) {
-                // The code still works for this visit.
-            }
-        }
-
-        async function codeIsValid(code) {
-            if (!code || code.includes('/')) return false;
-            const snap = await getDoc(doc(db, 'pins', `${code}-mtn`));
-            return snap.exists();
-        }
-
-        let networkListenersAdded = false;
-        function unlockGiveaway(code) {
-            groupCode = code;
-            giveawayElements.iconsContainer.classList.remove('locked');
-            giveawayElements.mainMessage.textContent = "Code accepted. Choose your network below to claim one free airtime PIN.";
-            giveawayElements.codeForm.classList.add('hidden');
-            if (networkListenersAdded) return;
-            networkListenersAdded = true;
-            giveawayElements.mtnIcon.addEventListener('click', () => getPinFromFirebase('mtn'));
-            giveawayElements.airtelIcon.addEventListener('click', () => getPinFromFirebase('airtel'));
-            giveawayElements.gloIcon.addEventListener('click', () => getPinFromFirebase('glo'));
-        }
-
-        function lockGiveaway() {
-            groupCode = '';
-            giveawayElements.iconsContainer.classList.add('locked');
-            giveawayElements.codeForm.classList.remove('hidden');
-            giveawayElements.mainMessage.textContent = "There’s a special airtime gift waiting for you when you join our WhatsApp community. The unlock code is pinned there: enter it below, then choose your network.";
-        }
-
-        async function getPinFromFirebase(network) {
-            if (!groupCode || giveawayElements.iconsContainer.classList.contains('locked')) return;
-            if (hasActiveClaimLock()) {
-                giveawayElements.pinMessage.textContent = "You've already claimed a PIN. Thanks for being part of the Chuters family! 🪂";
-                return;
-            }
-
-            giveawayElements.pinMessage.textContent = 'Getting your PIN, please wait...';
-            giveawayElements.iconsContainer.classList.add('locked');
-
-            const docRef = doc(db, 'pins', `${groupCode}-${network}`);
-
-            try {
-                // This transaction ensures that two people can't get the same PIN at the same time.
-                const pinToGive = await runTransaction(db, async (transaction) => {
-                    const docSnap = await transaction.get(docRef);
-                    if (!docSnap.exists()) { return 'CODE_EXPIRED'; }
-
-                    const pinsArray = docSnap.data().pins;
-                    if (!pinsArray || pinsArray.length === 0) { return null; } // No PINs left
-
-                    const pin = pinsArray.shift(); // Takes the first PIN from the array
-                    transaction.update(docRef, { pins: pinsArray }); // Saves the array back without the pin we just took.
-                    return pin;
-                });
-
-                if (pinToGive === 'CODE_EXPIRED') {
-                    saveCode('');
-                    lockGiveaway();
-                    giveawayElements.pinMessage.textContent = 'That code has changed. Check the pinned message in our WhatsApp community for the new one.';
-                } else if (pinToGive) {
-                    giveawayElements.revealedPin.textContent = pinToGive;
-                    giveawayElements.pinDisplay.classList.remove('hidden');
-                    giveawayElements.pinMessage.textContent = 'Success! Here is your PIN. Copy and use it quickly.';
-                    // Browser-only lock: 30 days in localStorage and a first-party cookie.
-                    writeClaimLock();
+                if (result === 'limit') {
+                    ui.pinMessage.textContent = `Today's ${NETWORK_NAMES[network]} cards are finished. Come back tomorrow or choose another network.`;
+                } else if (result === 'finished') {
+                    ui.pinMessage.textContent = `no vex, dem don claim all ${NETWORK_NAMES[network]} cards. Try another network.`;
                 } else {
-                    giveawayElements.pinMessage.textContent = `no vex, dem don claim all ${network.toUpperCase()} PINs come tomorrow.`;
-                    giveawayElements.iconsContainer.classList.remove('locked');
+                    markClaimed();
+                    showPin(await readMyCard(uid));
+                    ui.pinMessage.textContent = alreadyMine ? ALREADY_CLAIMED : 'Success! Here is your PIN. Copy and use it quickly.';
                 }
             } catch (error) {
-                console.error("Error getting PIN: ", error);
-                giveawayElements.pinMessage.textContent = 'Oops! Something went wrong. Please try again.';
-                if (!hasActiveClaimLock()) {
-                    giveawayElements.iconsContainer.classList.remove('locked');
-                }
+                console.error('Error getting card: ', error);
+                ui.pinMessage.textContent = claimed
+                    ? 'Your card is saved. Refresh the page to see your PIN.'
+                    : 'Oops! Something went wrong. Please try again.';
+            } finally {
+                busy = false;
+                refresh();
             }
         }
 
-        giveawayElements.copyButton.addEventListener('click', () => {
-            navigator.clipboard.writeText(giveawayElements.revealedPin.textContent).then(() => {
-                giveawayElements.copyButton.textContent = 'Copied!';
-                setTimeout(() => { giveawayElements.copyButton.textContent = 'Copy'; }, 2000);
+        for (const network of Object.keys(NETWORK_NAMES)) {
+            const icon = document.getElementById(`${network}_icon`);
+            icon.addEventListener('click', () => claimCard(network));
+            icon.addEventListener('keydown', event => {
+                if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); claimCard(network); }
+            });
+        }
+
+        ui.copyButton.addEventListener('click', () => {
+            navigator.clipboard.writeText(ui.revealedPin.textContent).then(() => {
+                ui.copyButton.textContent = 'Copied!';
+                setTimeout(() => { ui.copyButton.textContent = 'Copy'; }, 2000);
             });
         });
 
-        async function initializeGiveawayState() {
-            if (hasActiveClaimLock()) {
-                giveawayElements.iconsContainer.classList.add('locked');
-                giveawayElements.codeForm.classList.add('hidden');
-                giveawayElements.mainMessage.textContent = "Weldone boss! You don already claim your fan gift.";
-                return;
-            }
-            lockGiveaway();
-            const code = savedCode();
-            if (!code) return;
-            try {
-                if (await codeIsValid(code)) unlockGiveaway(code);
-                else saveCode('');
-            } catch (error) {
-                // Leave the code box showing; the fan can type the code again.
-            }
+        // --- DEMO PLAYER ---
+        // Until the demo has been heard once, it cannot be skipped or sped up.
+        const clock = seconds => `0:${String(Math.floor(seconds)).padStart(2, '0')}`;
+        function drawPlayer() {
+            const { currentTime, duration, paused, ended } = ui.player;
+            const length = duration || DEMO_SECONDS;
+            const started = currentTime > 0 && !ended;
+            ui.cover.classList.toggle('is-playing', !paused && !ended);
+            ui.playButton.setAttribute('aria-label', paused || ended ? 'Play the OMOMO demo' : 'Pause the OMOMO demo');
+            ui.playProgress.style.strokeDasharray = `${Math.min(100, currentTime / length * 100)} 100`;
+            ui.playTitle.textContent = started ? `${clock(currentTime)} / ${clock(length)}` : ended ? 'Play it again' : 'Play the demo';
+        }
+        ui.playButton.addEventListener('click', () => {
+            if (!ui.player.paused) { ui.player.pause(); return; }
+            ui.player.play().catch(error => {
+                console.error('Could not play the demo: ', error);
+                ui.playTitle.textContent = 'Could not play. Tap to try again.';
+            });
+        });
+        // "Listen to the demo" in the giveaway box goes to the cover and starts it.
+        ui.listenLink.addEventListener('click', () => { if (ui.player.paused) ui.playButton.click(); });
+        for (const event of ['play', 'pause', 'timeupdate', 'ended']) ui.player.addEventListener(event, drawPlayer);
+
+        let heardTo = 0;
+        ui.player.addEventListener('play', () => {
+            if (!claimed) recordListen().catch(error => console.error('Could not save the listen: ', error));
+        });
+        ui.player.addEventListener('timeupdate', () => {
+            const now = ui.player.currentTime;
+            if (!ui.player.seeking && now > heardTo && now - heardTo < 1.5) heardTo = now;
+        });
+        ui.player.addEventListener('seeking', () => {
+            if (!listened && !claimed && ui.player.currentTime > heardTo + 0.5) ui.player.currentTime = heardTo;
+        });
+        ui.player.addEventListener('ratechange', () => {
+            if (!listened && !claimed && ui.player.playbackRate !== 1) ui.player.playbackRate = 1;
+        });
+        ui.player.addEventListener('ended', () => {
+            if (claimed) { ui.pinMessage.textContent = ALREADY_CLAIMED; return; }
+            if (listened || heardTo < ui.player.duration - 2) return;
+            listened = true;
+            remember(LISTENED_KEY);
+            ui.pinMessage.textContent = '';
+            refresh();
+        });
+
+        // A fan who comes back on the same phone sees their PIN again.
+        async function restoreCard() {
+            await auth.authStateReady();
+            if (!auth.currentUser) return;
+            const pin = await readMyCard(auth.currentUser.uid);
+            if (!pin) return;
+            markClaimed();
+            showPin(pin);
         }
 
-        giveawayElements.codeForm.addEventListener('submit', async (event) => {
-            event.preventDefault();
-            if (hasActiveClaimLock()) return;
-            const code = normalizeCode(giveawayElements.codeInput.value);
-            if (!code) {
-                giveawayElements.pinMessage.textContent = 'Type the code from our WhatsApp community first.';
-                giveawayElements.codeInput.focus();
-                return;
-            }
-            giveawayElements.joinedButton.disabled = true;
-            giveawayElements.pinMessage.textContent = 'Checking your code...';
-            try {
-                if (await codeIsValid(code)) {
-                    saveCode(code);
-                    giveawayElements.pinMessage.textContent = '';
-                    unlockGiveaway(code);
-                } else {
-                    giveawayElements.pinMessage.textContent = "That code isn't right. Check the pinned message in our WhatsApp community.";
-                }
-            } catch (error) {
-                console.error('Error checking code: ', error);
-                giveawayElements.pinMessage.textContent = 'Oops! Something went wrong. Please try again.';
-            } finally {
-                giveawayElements.joinedButton.disabled = false;
-            }
-        });
+        refresh();
+        restoreCard().catch(error => console.error('Could not load your card: ', error));
 
         // --- REVEAL ANIMATIONS ---
         const io = new IntersectionObserver(entries => {
@@ -409,7 +465,6 @@
         }, { threshold: 0.14 });
         document.querySelectorAll('.reveal').forEach(element => io.observe(element));
 
-        window.addEventListener('load', initializeGiveawayState);
     </script>
 
     <script>
@@ -451,25 +506,6 @@
     })();
     </script>
     
-<section id="omomo-preview" style="padding:24px;max-width:520px;margin:24px auto;background:#14161a;border-radius:18px;color:white">
-  <img src="ozzedii.JPG" alt="Xtra Ozzed, OMOMO artwork" style="width:100%;max-height:240px;object-fit:cover;border-radius:12px">
-  <h2>OMOMO · Xtra Ozzed ft. Mama Osazee</h2>
-  <p>Listen to the 30-second preview</p>
-  <audio id="omomo-preview-audio" controls preload="metadata" style="width:100%" src="omomo-preview-36.mp3"></audio>
-</section>
-<script>
-(() => {
-  const player = document.getElementById('omomo-preview-audio');
-  const preview = document.getElementById('omomo-preview');
-  const hero = document.querySelector('.hero');
-  if (hero) hero.insertAdjacentElement('afterend', preview);
-  player.addEventListener('timeupdate', () => {
-    if (player.currentTime >= 30) { player.pause(); player.currentTime = 30; }
-  });
-  player.addEventListener('play', () => { if (player.currentTime >= 30) player.currentTime = 0; });
-  player.addEventListener('seeking', () => { if (player.currentTime > 30) player.currentTime = 30; });
-})();
-</script>
 </body>
 </html>
 
