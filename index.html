@@ -409,7 +409,7 @@
                 } else if (result === 'limit') {
                     ui.pinMessage.textContent = `Today's ${NETWORK_NAMES[network]} cards are finished. Come back tomorrow or choose another network.`;
                 } else if (result === 'finished') {
-                    ui.pinMessage.textContent = `no vex, dem don claim all ${NETWORK_NAMES[network]} cards. Try another network.`;
+                    ui.pinMessage.textContent = 'Sorry, this network is not available now.';
                 } else {
                     markClaimed();
                     showPin(await readMyCard(uid));
