@@ -70,6 +70,14 @@
         .joined-button { background:var(--acid); color:var(--ink); }
         .joined-button:hover { background:#ddc28f; transform:translateY(-3px); box-shadow:5px 5px 0 #fff; }
         .joined-button:focus-visible,.whatsapp-button:focus-visible,a:focus-visible,button:focus-visible { outline:3px solid #596bff; outline-offset:4px; }
+        .number-box { width:min(320px,100%); margin:22px auto 4px; display:flex; flex-direction:column; gap:8px; text-align:left; }
+        .number-box[hidden] { display:none; }
+        .number-box label { font-weight:700; }
+        .number-box input { width:100%; min-height:52px; padding:12px 14px; border:2px solid var(--acid); border-radius:0; background:var(--paper); color:#fff; font:700 1.15rem 'Space Grotesk',sans-serif; letter-spacing:.04em; }
+        .number-box input::placeholder { color:#7d8086; font-weight:500; }
+        .number-box input:focus-visible { outline:3px solid #596bff; outline-offset:3px; }
+        .number-box small { color:var(--muted); font-size:.82rem; }
+        @media (max-width:480px) { #giveaway-main-message { padding-top:34px; } }
         .giveaway-note { color:var(--muted); font-size:.86rem; margin-top:12px; }
         .projects,.giveaway,.links { padding:104px 0; }
         .section-title { margin:0 0 48px; text-align:center; font:clamp(2.6rem,6vw,5.2rem)/.95 'Archivo Black',sans-serif; letter-spacing:-.065em; text-transform:uppercase; }
@@ -150,6 +158,11 @@
             <div class="giveaway-card reveal">
                 <p id="giveaway-main-message">Listen to the OMOMO demo to the end, then choose your network to claim one free airtime card.</p>
                 <a class="joined-button" id="listen-link" href="#omomo-preview">Listen to the demo</a>
+                <div id="number-box" class="number-box" hidden>
+                    <label for="phone-number">Your phone number</label>
+                    <input id="phone-number" type="tel" inputmode="tel" autocomplete="tel" maxlength="20" placeholder="0803 000 0000" aria-describedby="number-note">
+                    <small id="number-note">One card per number. We only use it to check that, and save it scrambled.</small>
+                </div>
                 <div id="network-icons-container" class="network-icons locked">
                     <img src="mtn.png" alt="MTN" id="mtn_icon" role="button" tabindex="0">
                     <img src="airtel.png" alt="Airtel" id="airtel_icon" role="button" tabindex="0">
@@ -161,7 +174,7 @@
                 </div>
                 <p id="pin-message" role="status" style="margin-top: 20px; min-height: 20px;"></p>
                 <a class="whatsapp-button" href="https://chat.whatsapp.com/GzRRp9YhlRMIhINKUtaZ4b?s=cl&amp;p=i&amp;iam=2" target="_blank" rel="noopener noreferrer"><i class="fab fa-whatsapp" aria-hidden="true"></i> Join our WhatsApp community</a>
-                <p class="giveaway-note">Join the movement. You’re welcome here! One free airtime card per phone, while they last. We check your phone type and connection to keep it fair.</p>
+                <p class="giveaway-note">Join the movement. You’re welcome here! One free airtime card per person, while they last.</p>
             </div>
         </div>
     </section>
@@ -198,12 +211,13 @@
 
         // --- GIVEAWAY SCRIPT ---
         // Listen to the demo to the end, then pick one card. The database rules
-        // enforce the real limits (see firestore rules): one card per phone ID,
+        // enforce the real limits (see firestore rules): one card per browser ID,
         // 30 seconds after the demo starts, a daily limit per network, and a
         // phone can only ever open the card that was given to it.
         const DEMO_SECONDS = 30;
         const LISTENED_KEY = 'omomoDemoFinished';
         const CLAIMED_KEY = 'omomoCardClaimed';
+        const NUMBER_KEY = 'omomoPhoneNumber';
         const LISTEN_FIRST = 'Please listen to the demo to the end to claim your card.';
         const ALREADY_CLAIMED = 'You have already claimed your card.';
         const NETWORK_NAMES = { mtn: 'MTN', airtel: 'Airtel', glo: 'Glo' };
@@ -211,6 +225,8 @@
         const ui = {
             mainMessage: document.getElementById('giveaway-main-message'),
             icons: document.getElementById('network-icons-container'),
+            numberBox: document.getElementById('number-box'),
+            number: document.getElementById('phone-number'),
             pinDisplay: document.getElementById('pin-display'),
             revealedPin: document.getElementById('revealed-pin'),
             copyButton: document.getElementById('copy-button'),
@@ -246,13 +262,15 @@
         function refresh() {
             const open = listened && !claimed;
             ui.icons.classList.toggle('locked', !open || busy);
+            ui.numberBox.hidden = !open;
+            ui.number.disabled = busy;
             ui.listenLink.hidden = listened || claimed;
             ui.claimLink.hidden = !open;
             if (claimed) {
                 ui.mainMessage.textContent = ALREADY_CLAIMED;
                 ui.previewNote.textContent = ALREADY_CLAIMED;
             } else if (listened) {
-                ui.mainMessage.textContent = 'Thanks for listening! Choose your network to claim one free airtime card.';
+                ui.mainMessage.textContent = 'Thanks for listening! Enter your phone number, then tap your network to get your card.';
                 ui.previewNote.textContent = 'You unlocked a free airtime card.';
             } else {
                 ui.mainMessage.textContent = 'Listen to the OMOMO demo to the end, then choose your network to claim one free airtime card.';
@@ -272,68 +290,21 @@
             return phonePromise;
         }
 
-        // --- PHONE CHECK ---
-        // Recognises a phone that comes back after its browser forgot everything
-        // (private tabs, links opened inside other apps). Uses only things that
-        // are the same in every browser on the phone, plus its network, and
-        // stores them scrambled. The database rules refuse a repeat for 7 days.
-        const PHONE_LOCK_MS = 7 * 24 * 60 * 60 * 1000;
-
-        async function networkArea() {
-            for (const host of ['1.1.1.1', 'www.cloudflare.com']) {
-                try {
-                    const reply = await fetch(`https://${host}/cdn-cgi/trace`, { cache: 'no-store', signal: AbortSignal.timeout(6000) });
-                    const ip = (await reply.text()).match(/^ip=(.+)$/m)?.[1];
-                    if (ip) return ip.includes(':') ? ip.split(':').slice(0, 2).join(':') : ip.split('.').slice(0, 2).join('.');
-                } catch (error) { /* try the next one */ }
-            }
-            throw new Error('Could not check the connection');
+        // --- PHONE NUMBER ---
+        // The second way to remember a fan, for when their browser forgets.
+        // Only a scrambled form of the number is saved in the database.
+        function readNumber() {
+            let digits = ui.number.value.replace(/\D/g, '');
+            if (digits.startsWith('234')) digits = digits.slice(3).replace(/^0?/, '0');
+            const real = /^0[789][01]\d{8}$/.test(digits)
+                && new Set(digits.slice(3)).size > 2
+                && !digits.endsWith('12345678');
+            return real ? digits : null;
         }
 
-        function graphicsChip() {
-            const gl = document.createElement('canvas').getContext('webgl');
-            const info = gl?.getExtension('WEBGL_debug_renderer_info');
-            const name = String(gl?.getParameter(info ? info.UNMASKED_RENDERER_WEBGL : gl.RENDERER) ?? '');
-            gl?.getExtension('WEBGL_lose_context')?.loseContext();
-            const chip = name.match(/(adreno|mali|powervr|xclipse|apple)[^,]*/i)?.[0] ?? name;
-            return chip.toLowerCase().replace('(tm)', '').replace(/[^a-z0-9]/g, '');
-        }
-
-        async function readPhone() {
-            const agent = navigator.userAgent;
-            const hints = await navigator.userAgentData?.getHighEntropyValues?.(['model', 'platformVersion']).catch(() => null);
-            const model = hints?.model || agent.match(/Android [^;]+; ([^;)]+?)(?: Build|\)|;)/)?.[1] || agent.match(/iPhone|iPad/)?.[0] || '';
-            const system = hints?.platformVersion || agent.match(/(?:Android|OS) ([\d._]+)/)?.[1] || '';
-            return [
-                model.trim().toLowerCase(),
-                system.split(/[._]/)[0],
-                [screen.width, screen.height].sort((a, b) => a - b).join('x'),
-                navigator.hardwareConcurrency,
-                graphicsChip(),
-                Intl.DateTimeFormat().resolvedOptions().timeZone,
-                await networkArea()
-            ].join('|');
-        }
-
-        let phoneCodePromise = null;
-        function phoneCode() {
-            phoneCodePromise ??= (async () => {
-                const bytes = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(await readPhone()));
-                return [...new Uint8Array(bytes)].map(byte => byte.toString(16).padStart(2, '0')).join('');
-            })().catch(error => { phoneCodePromise = null; throw error; });
-            return phoneCodePromise;
-        }
-
-        const isRecent = (seen, now) => seen.exists() && now - seen.data().at.toMillis() < PHONE_LOCK_MS;
-
-        // Lets a returning phone know straight away, before it hears the whole demo.
-        async function checkReturningPhone() {
-            const { uid } = await phone();
-            const seen = await getDoc(doc(db, 'phones', await phoneCode()));
-            if (!isRecent(seen, await serverNow()) || seen.data().uid === uid) return;
-            claimed = true;
-            ui.pinMessage.textContent = ALREADY_CLAIMED;
-            refresh();
+        async function scramble(number) {
+            const bytes = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(`omomo-card|${number}`));
+            return [...new Uint8Array(bytes)].map(byte => byte.toString(16).padStart(2, '0')).join('');
         }
 
         // Tells the database when this phone started the demo.
@@ -379,9 +350,9 @@
             return now;
         }
 
-        async function takeCard(uid, network) {
+        async function takeCard(uid, network, number) {
             const stockRef = doc(db, 'stock', network);
-            const code = await phoneCode();
+            const code = await scramble(number);
             const phoneRef = doc(db, 'phones', code);
             for (let attempt = 0; ; attempt++) {
                 const now = await serverNow();
@@ -389,7 +360,7 @@
                 try {
                     return await runTransaction(db, async transaction => {
                         const stock = (await transaction.get(stockRef)).data();
-                        if (isRecent(await transaction.get(phoneRef), now)) return 'claimed';
+                        if ((await transaction.get(phoneRef)).exists()) return 'claimed';
                         if (!stock) return 'finished';
                         const today = stock.day === day ? stock.today : 0;
                         if (today >= stock.limit) return 'limit';
@@ -414,6 +385,13 @@
             if (busy) return;
             if (claimed) { ui.pinMessage.textContent = ALREADY_CLAIMED; return; }
             if (!listened) { ui.pinMessage.textContent = LISTEN_FIRST; return; }
+            const number = readNumber();
+            if (!number) {
+                ui.pinMessage.textContent = 'Please enter your correct phone number first, like 0803 000 0000.';
+                ui.number.focus();
+                return;
+            }
+            try { localStorage.setItem(NUMBER_KEY, number); } catch (error) { /* still works for this visit */ }
 
             busy = true;
             refresh();
@@ -425,11 +403,11 @@
 
                 let result = 'ok';
                 const alreadyMine = (await getDoc(doc(db, 'claims', uid))).exists();
-                if (!alreadyMine) result = await takeCard(uid, network);
+                if (!alreadyMine) result = await takeCard(uid, network, number);
 
                 if (result === 'claimed') {
-                    claimed = true;
-                    ui.pinMessage.textContent = ALREADY_CLAIMED;
+                    markClaimed();
+                    ui.pinMessage.textContent = 'This number has already claimed a card.';
                 } else if (result === 'limit') {
                     ui.pinMessage.textContent = `Today's ${NETWORK_NAMES[network]} cards are finished. Come back tomorrow or choose another network.`;
                 } else if (result === 'finished') {
@@ -492,7 +470,6 @@
         ui.player.addEventListener('play', () => {
             if (claimed) return;
             recordListen().catch(error => console.error('Could not save the listen: ', error));
-            checkReturningPhone().catch(error => console.error('Could not check the phone: ', error));
         });
         ui.player.addEventListener('timeupdate', () => {
             const now = ui.player.currentTime;
@@ -523,6 +500,7 @@
             showPin(pin);
         }
 
+        try { ui.number.value = localStorage.getItem(NUMBER_KEY) ?? ''; } catch (error) { /* start empty */ }
         refresh();
         restoreCard().catch(error => console.error('Could not load your card: ', error));
 
