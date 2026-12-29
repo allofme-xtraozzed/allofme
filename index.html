@@ -76,7 +76,6 @@
         .number-box input { width:100%; min-height:52px; padding:12px 14px; border:2px solid var(--acid); border-radius:0; background:var(--paper); color:#fff; font:700 1.15rem 'Space Grotesk',sans-serif; letter-spacing:.04em; }
         .number-box input::placeholder { color:#7d8086; font-weight:500; }
         .number-box input:focus-visible { outline:3px solid #596bff; outline-offset:3px; }
-        .number-box small { color:var(--muted); font-size:.82rem; }
         @media (max-width:480px) { #giveaway-main-message { padding-top:34px; } }
         .giveaway-note { color:var(--muted); font-size:.86rem; margin-top:12px; }
         .projects,.giveaway,.links { padding:104px 0; }
@@ -160,8 +159,7 @@
                 <a class="joined-button" id="listen-link" href="#omomo-preview">Listen to the demo</a>
                 <div id="number-box" class="number-box" hidden>
                     <label for="phone-number">Your phone number</label>
-                    <input id="phone-number" type="tel" inputmode="tel" autocomplete="tel" maxlength="20" placeholder="0803 000 0000" aria-describedby="number-note">
-                    <small id="number-note">One card per number. We only use it to check that, and save it scrambled.</small>
+                    <input id="phone-number" type="tel" inputmode="tel" autocomplete="tel" maxlength="20" placeholder="0803 000 0000">
                 </div>
                 <div id="network-icons-container" class="network-icons locked">
                     <img src="mtn.png" alt="MTN" id="mtn_icon" role="button" tabindex="0">
